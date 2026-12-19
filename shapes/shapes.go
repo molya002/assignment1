@@ -3,7 +3,6 @@ package shapes
 import (
 	"fmt"
 	"math"
-	"strings"
 )
 
 type Shape interface {
@@ -52,8 +51,8 @@ type Triangle struct {
 }
 
 func (t Triangle) Area() float64 {
-	half := t.Perimeter() / 2
-	return math.Sqrt(half * (half - t.SideA) * (half - t.SideB) * (half - t.SideC))
+	halfPerimeter := t.Perimeter() / 2
+	return math.Sqrt(halfPerimeter * (halfPerimeter - t.SideA) * (halfPerimeter - t.SideB) * (halfPerimeter - t.SideC))
 }
 
 func (t Triangle) Perimeter() float64 {
@@ -67,9 +66,7 @@ func PrintExamples() {
 		Square{Side: 2},
 		Triangle{SideA: 3, SideB: 4, SideC: 5},
 	}
-
 	for _, shape := range examples {
-		name := strings.TrimPrefix(fmt.Sprintf("%T", shape), "shapes.")
-		fmt.Printf("%-9s area: %.2f  perimeter: %.2f\n", name, shape.Area(), shape.Perimeter())
+		fmt.Printf("%-16T area: %.2f  perimeter: %.2f\n", shape, shape.Area(), shape.Perimeter())
 	}
 }
