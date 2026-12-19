@@ -1,32 +1,37 @@
 package main
 
 import (
-	"bufio"
 	"fmt"
-	"os"
-	"strings"
 
+	"github.com/YERZHAN_MOLDIR/assignment1/bank"
+	"github.com/YERZHAN_MOLDIR/assignment1/company"
 	"github.com/YERZHAN_MOLDIR/assignment1/library"
 	"github.com/YERZHAN_MOLDIR/assignment1/shapes"
 )
 
 func main() {
-	input := bufio.NewScanner(os.Stdin)
 	books := library.NewLibrary()
+	account := &bank.BankAccount{AccountNumber: "1", HolderName: "Account holder"}
 
 	for {
 		menu()
-		if !input.Scan() {
+		choice, ok := library.ReadLine("> ")
+		if !ok {
 			return
 		}
 
-		switch strings.TrimSpace(input.Text()) {
+		switch choice {
 		case "1":
-			library.RunMenu(input, books)
+			library.RunMenu(books)
 		case "2":
 			shapes.PrintExamples()
-		case "3", "4":
-			fmt.Println("This exercise is still in progress.")
+		case "3":
+			staff := company.NewCompany()
+			staff.AddEmployee(1, company.FullTimeEmployee{ID: 1, Name: "Employee 1", MonthlySalary: 250000})
+			staff.AddEmployee(2, company.PartTimeEmployee{ID: 2, Name: "Employee 2", HourlyRate: 2000, HoursWorked: 15})
+			staff.ListEmployees()
+		case "4":
+			bank.RunMenu(library.ReadLine, account)
 		case "0":
 			return
 		default:
@@ -36,11 +41,11 @@ func main() {
 }
 
 func menu() {
-	fmt.Println("\nMenu")
-	fmt.Println("1. Library")
-	fmt.Println("2. Shapes")
-	fmt.Println("3. Company")
-	fmt.Println("4. Bank")
-	fmt.Println("0. Exit")
-	fmt.Print("> ")
+	fmt.Println(`
+Menu
+1. Library
+2. Shapes
+3. Company
+4. Bank
+0. Exit`)
 }

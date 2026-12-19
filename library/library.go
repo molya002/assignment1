@@ -1,10 +1,6 @@
 package library
 
-import (
-	"bufio"
-	"fmt"
-	"strings"
-)
+import "fmt"
 
 type Book struct {
 	ID         string
@@ -18,24 +14,26 @@ type Library struct {
 }
 
 func NewLibrary() *Library {
-	return &Library{books: make(map[string]Book)}
+	books := make(map[string]Book)
+	return &Library{books: books}
 }
 
-func (l *Library) AddBook(b Book) error {
-	if _, exists := l.books[b.ID]; exists {
-		return fmt.Errorf("book with ID %s already exists", b.ID)
+func (l *Library) AddBook(book Book) error {
+	if _, exists := l.books[book.ID]; exists {
+		return fmt.Errorf("book with ID already exists")
 	}
-	l.books[b.ID] = b
+	l.books[book.ID] = book
 	return nil
 }
 
 func (l *Library) BorrowBook(id string) error {
-	book, exists := l.books[id]
+	_, exists := l.books[id]
 	if !exists {
-		return fmt.Errorf("book with ID %s not found", id)
+		return fmt.Errorf("book with ID not found")
 	}
+	book := l.books[id]
 	if book.IsBorrowed {
-		return fmt.Errorf("book with ID %s is already borrowed", id)
+		return fmt.Errorf("book with ID is already borrowed")
 	}
 	book.IsBorrowed = true
 	l.books[id] = book
@@ -43,12 +41,13 @@ func (l *Library) BorrowBook(id string) error {
 }
 
 func (l *Library) ReturnBook(id string) error {
-	book, exists := l.books[id]
+	_, exists := l.books[id]
 	if !exists {
-		return fmt.Errorf("book with ID %s not found", id)
+		return fmt.Errorf("book with ID not found")
 	}
+	book := l.books[id]
 	if !book.IsBorrowed {
-		return fmt.Errorf("book with ID %s is not borrowed", id)
+		return fmt.Errorf("book with ID is not borrowed")
 	}
 	book.IsBorrowed = false
 	l.books[id] = book
@@ -63,70 +62,4 @@ func (l *Library) ListAvailableBooks() []Book {
 		}
 	}
 	return available
-}
-
-func RunMenu(input *bufio.Scanner, library *Library) {
-	for {
-		fmt.Println("\n=== Library ===")
-		fmt.Println("1. Add book  2. Borrow  3. Return  4. List available  0. Back")
-		choice, ok := readLine(input, "> ")
-		if !ok {
-			return
-		}
-
-		switch choice {
-		case "1":
-			id, ok := readLine(input, "ID: ")
-			if !ok {
-				return
-			}
-			title, ok := readLine(input, "Title: ")
-			if !ok {
-				return
-			}
-			author, ok := readLine(input, "Author: ")
-			if !ok {
-				return
-			}
-			printResult(library.AddBook(Book{ID: id, Title: title, Author: author}), "Book added.")
-		case "2", "3":
-			id, ok := readLine(input, "ID: ")
-			if !ok {
-				return
-			}
-			if choice == "2" {
-				printResult(library.BorrowBook(id), "Book borrowed.")
-			} else {
-				printResult(library.ReturnBook(id), "Book returned.")
-			}
-		case "4":
-			available := library.ListAvailableBooks()
-			if len(available) == 0 {
-				fmt.Println("No available books.")
-			}
-			for _, book := range available {
-				fmt.Printf("%s | %s | %s\n", book.ID, book.Title, book.Author)
-			}
-		case "0":
-			return
-		default:
-			fmt.Println("Invalid choice.")
-		}
-	}
-}
-
-func readLine(input *bufio.Scanner, prompt string) (string, bool) {
-	fmt.Print(prompt)
-	if !input.Scan() {
-		return "", false
-	}
-	return strings.TrimSpace(input.Text()), true
-}
-
-func printResult(err error, success string) {
-	if err != nil {
-		fmt.Println("Error:", err)
-		return
-	}
-	fmt.Println(success)
 }
